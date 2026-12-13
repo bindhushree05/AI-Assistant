@@ -1,6 +1,4 @@
 
-const API_BASE = 'http://localhost:5000'
-
 // Send requests to the backend
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem('studyspace_token')
@@ -8,7 +6,7 @@ export async function apiRequest(path, options = {}) {
   let response
 
   try {
-    response = await fetch(`${API_BASE}/api${path}`, {
+    response = await fetch(`/api${path}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -20,7 +18,8 @@ export async function apiRequest(path, options = {}) {
     console.error('API connection error:', error)
 
     throw new Error(
-      'Cannot reach the server. Make sure the backend is running.'
+      'Cannot reach the server. Make sure the backend is running.',
+      { cause: error }
     )
   }
 

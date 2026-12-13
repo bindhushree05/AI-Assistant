@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiRequest, saveSession } from '../lib/api.js'
@@ -15,19 +16,35 @@ function Signup() {
   async function submit(event) {
     event.preventDefault()
     setError('')
+
+    if (!name.trim() || !email.trim() || !password) {
+      setError('Please fill in all fields.')
+      return
+    }
+
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.')
+      return
+    }
+
     setIsLoading(true)
+
     try {
       const session = await apiRequest('/auth/signup', {
-  method: 'POST',
-  body: JSON.stringify({ name, email, password }),
-})
+        method: 'POST',
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
+      })
 
-saveSession(session)
-navigate('/dashboard', { replace: true })
       saveSession(session)
-      navigate('/')
+      navigate('/dashboard', { replace: true })
     } catch (requestError) {
-      setError(requestError.message)
+      setError(
+        requestError.message || 'Signup failed. Please try again.'
+      )
     } finally {
       setIsLoading(false)
     }
@@ -35,14 +52,12 @@ navigate('/dashboard', { replace: true })
 
   return (
     <main className="auth-page">
-
       <Link className="brand" to="/welcome">
         <span className="brand-mark">S</span>
         studyspace<span className="brand-period">.</span>
       </Link>
 
       <section className="auth-card">
-
         <div className="eyebrow">CREATE YOUR ACCOUNT</div>
 
         <h1>
@@ -54,7 +69,6 @@ navigate('/dashboard', { replace: true })
         <p>Create your free student workspace.</p>
 
         <form className="auth-form" onSubmit={submit}>
-
           <label htmlFor="name">Your name</label>
           <input
             id="name"
@@ -62,6 +76,7 @@ navigate('/dashboard', { replace: true })
             placeholder="Alex Morgan"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
             required
           />
 
@@ -72,6 +87,7 @@ navigate('/dashboard', { replace: true })
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
             required
           />
 
@@ -82,43 +98,47 @@ navigate('/dashboard', { replace: true })
               id="password"
               type={showPassword ? 'text' : 'password'}
               placeholder="At least 8 characters"
-              minLength="8"
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
               required
             />
 
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={() => setShowPassword((current) => !current)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
 
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <button
             className="primary-button auth-submit"
             type="submit"
             disabled={isLoading}
           >
-            {isLoading ? 'Creating account…' : 'Create my account'} <span>→</span>
+            {isLoading ? 'Creating account…' : 'Create my account'}
+            <span>→</span>
           </button>
-
         </form>
 
         <div className="auth-switch">
           Already have an account?{' '}
           <Link to="/login">Log in</Link>
         </div>
-
       </section>
 
       <Link className="auth-home" to="/welcome">
         ← Back to home
       </Link>
-
     </main>
   )
 }

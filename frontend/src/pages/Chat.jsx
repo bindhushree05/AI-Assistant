@@ -115,7 +115,7 @@ function Chat() {
     }
   }
 
-  function usePrompt(prompt) {
+  function handlePrompt(prompt) {
     setDraft(prompt)
     textareaRef.current?.focus()
   }
@@ -267,7 +267,7 @@ function Chat() {
                     type="button"
                     className="quick-prompt-card"
                     key={prompt.title}
-                    onClick={() => usePrompt(prompt.text)}
+                    onClick={() => handlePrompt(prompt.text)}
                   >
                     <span className="quick-prompt-icon">
                       {prompt.icon}
@@ -426,7 +426,7 @@ function Chat() {
               <button
                 type="button"
                 key={prompt}
-                onClick={() => usePrompt(prompt)}
+                onClick={() => handlePrompt(prompt)}
               >
                 {prompt}
               </button>
