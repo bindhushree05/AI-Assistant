@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { apiRequest } from '../lib/api'
 
 const starterMessages = [
   {
@@ -49,35 +50,7 @@ function Chat() {
     })
   }, [messages, isTyping])
 
-  function generateResponse(question) {
-    const lowerQuestion = question.toLowerCase()
-
-    if (lowerQuestion.includes('photosynthesis')) {
-      return "Photosynthesis is the process plants use to make food. 🌱 Plants use sunlight, carbon dioxide, and water to produce glucose and oxygen."
-    }
-
-    if (lowerQuestion.includes('study plan')) {
-      return "Here's a simple study session: 📚 25 minutes focused study → ☕ 5 minute break → 25 minutes practice → 🧠 10 minutes active recall → ✅ 5 minutes review."
-    }
-
-    if (
-      lowerQuestion.includes('quiz') ||
-      lowerQuestion.includes('test me')
-    ) {
-      return "Absolutely! 🧠 Let's start with one question: What is the value of x in the equation 2x + 6 = 14?"
-    }
-
-    if (
-      lowerQuestion.includes('summarize') ||
-      lowerQuestion.includes('summary')
-    ) {
-      return "I can help with that! 📖 Upload your notes or document and I'll turn the important information into concise key points and revision notes."
-    }
-
-    return "That's a great study question! 🤓 Try breaking the topic into smaller concepts first. I can explain it step-by-step, give you an example, or quiz you afterward."
-  }
-
-  function sendMessage(event) {
+  async function sendMessage(event) {
     event?.preventDefault()
 
     const question = draft.trim()
@@ -95,17 +68,27 @@ function Chat() {
     setDraft('')
     setIsTyping(true)
 
-    setTimeout(() => {
-      const assistantMessage = {
+    try {
+      const { answer } = await apiRequest('/chat', {
+        method: 'POST',
+        body: JSON.stringify({ question }),
+      })
+      setMessages((items) => [...items, {
         id: Date.now() + 1,
         role: 'assistant',
-        text: generateResponse(question),
+        text: answer,
         time: 'Just now',
-      }
-
-      setMessages((items) => [...items, assistantMessage])
+      }])
+    } catch (error) {
+      setMessages((items) => [...items, {
+        id: Date.now() + 1,
+        role: 'assistant',
+        text: error.message,
+        time: 'Just now',
+      }])
+    } finally {
       setIsTyping(false)
-    }, 900)
+    }
   }
 
   function handleKeyDown(event) {

@@ -5,6 +5,7 @@ require('dotenv').config()
 
 const connectDB = require('./config/db')
 const authRoutes = require('./routes/auth')
+const chatRoutes = require('./routes/chat')
 
 const app = express()
 
@@ -18,6 +19,7 @@ app.get('/', (req, res) => {
 })
 
 app.use('/api/auth', authRoutes)
+app.use('/api/chat', chatRoutes)
 
 const PORT = process.env.PORT || 5000
 
